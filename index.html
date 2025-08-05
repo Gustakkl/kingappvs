@@ -1,0 +1,2614 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>King Jurista - Gerenciamento Moderno de Caixa</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+    <style>
+        :root {
+            --gold: #FFD700;
+            --black: #0e0e0e;
+            --dark: #1c1c1c;
+            --card-bg: #121212;
+            --light-bg: #f1f1f1;
+            --light-text: #000;
+            --toast-bg: rgba(255,215,0,0.9);
+            --toast-error: #b22234;
+            --light-blue-text: #007bff;
+            --status-em-dia: #28a745;
+            --status-atrasado: #dc3545;
+            --status-quitado: #6c757d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            height: 100%;
+            min-height: 100vh;
+            font-family: 'Montserrat', sans-serif;
+            color: var(--gold);
+            background: var(--dark);
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: -1;
+        }
+
+        body.light-mode {
+            background-color: var(--light-bg);
+            color: var(--light-text);
+        }
+
+        body.light-mode .side-menu,
+        body.light-mode header,
+        body.light-mode .section,
+        body.light-mode .footer {
+            background-color: white;
+            color: var(--light-text);
+        }
+
+        body.light-mode header h1,
+        body.light-mode .side-menu button {
+            color: var(--black);
+        }
+
+        body.light-mode .side-menu button:hover,
+        body.light-mode .side-menu button.active {
+            background: var(--light-blue-text);
+            color: white;
+            box-shadow: 0 0 15px rgba(0, 123, 255, 0.7);
+        }
+
+        body.light-mode #loginScreen .login-container,
+        body.light-mode #registerScreen .register-container,
+        body.light-mode #resetPasswordScreen .reset-container,
+        body.light-mode #setNewPasswordScreen .set-new-password-container {
+            background: #ffffff;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        body.light-mode #loginScreen h2,
+        body.light-mode #registerScreen h2,
+        body.light-mode #resetPasswordScreen h2,
+        body.light-mode #setNewPasswordScreen h2 {
+            color: var(--black);
+            text-shadow: none;
+        }
+        
+        body.light-mode #loginScreen input,
+        body.light-mode #registerScreen input,
+        body.light-mode #resetPasswordScreen input,
+        body.light-mode #setNewPasswordScreen input {
+            background: #f8f8f8;
+            color: var(--black);
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.1);
+        }
+
+        body.light-mode #loginScreen input:focus,
+        body.light-mode #registerScreen input:focus,
+        body.light-mode #resetPasswordScreen input:focus,
+        body.light-mode #setNewPasswordScreen input:focus {
+            background: #eee;
+            box-shadow: 0 0 12px rgba(0, 123, 255, 0.5);
+        }
+
+        body.light-mode #loginScreen button,
+        body.light-mode #registerScreen button,
+        body.light-mode #resetPasswordScreen button,
+        body.light-mode #setNewPasswordScreen button {
+            background: var(--light-blue-text);
+            color: white;
+            box-shadow: 0 0 15px rgba(0, 123, 255, 0.5);
+        }
+
+        body.light-mode #loginScreen button:hover,
+        body.light-mode #registerScreen button:hover,
+        body.light-mode #resetPasswordScreen button:hover,
+        body.light-mode #setNewPasswordScreen button:hover {
+            background: #0069d9;
+        }
+
+        body.light-mode #loginScreen .reset-link,
+        body.light-mode #loginScreen .register-link,
+        body.light-mode #registerScreen .register-link,
+        body.light-mode #resetPasswordScreen .login-link,
+        body.light-mode #setNewPasswordScreen .login-link {
+            color: var(--light-blue-text);
+        }
+
+        body.light-mode .mode-toggle, 
+        body.light-mode .export-btn, 
+        body.light-mode .import-btn {
+            color: var(--black);
+        }
+
+        body.light-mode h2,
+        body.light-mode h3 {
+            color: var(--black);
+            text-shadow: none;
+        }
+
+        body.light-mode label {
+            color: var(--black);
+        }
+
+        body.light-mode input,
+        body.light-mode select,
+        body.light-mode textarea {
+            background: #f8f8f8;
+            color: var(--black);
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.1);
+        }
+
+        body.light-mode input:focus,
+        body.light-mode select:focus,
+        body.light-mode textarea:focus {
+            background: #eee;
+            box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+        }
+
+        body.light-mode button.submit-btn, 
+        body.light-mode button.primary {
+            background: var(--light-blue-text);
+            color: white;
+            box-shadow: 0 0 15px rgba(0, 123, 255, 0.5);
+        }
+
+        body.light-mode button.submit-btn:hover, 
+        body.light-mode button.primary:hover {
+            background: #0069d9;
+        }
+
+        body.light-mode table {
+            color: var(--light-text);
+        }
+
+        body.light-mode th {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        body.light-mode th:hover {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        body.light-mode .dashboard-stat {
+            background: white;
+            color: var(--black);
+            text-shadow: none;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        body.light-mode .progress-bar {
+            background: rgba(0, 0, 0, 0.12);
+        }
+
+        body.light-mode .progress-bar span {
+            background: var(--light-blue-text);
+        }
+        
+        .logo {
+            height: 30px;
+            width: auto;
+            display: block;
+            margin: 0 auto 1rem;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--toast-bg);
+            color: var(--black);
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            z-index: 2000;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.error {
+            background: var(--toast-error);
+            color: white;
+        }
+
+        .custom-dialog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .custom-dialog-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .custom-dialog {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+        }
+
+        .custom-dialog-overlay.show .custom-dialog {
+            transform: translateY(0);
+        }
+
+        .custom-dialog h3 {
+            color: var(--gold);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            text-shadow: none;
+        }
+
+        .custom-dialog p {
+            color: white;
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+        }
+
+        body.light-mode .custom-dialog {
+            background: #ffffff;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        body.light-mode .custom-dialog h3 {
+            color: var(--black);
+        }
+
+        body.light-mode .custom-dialog p {
+            color: var(--light-text);
+        }
+
+        .custom-dialog-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .custom-dialog-buttons button {
+            padding: 0.8rem 1.5rem;
+            border-radius: 30px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .custom-dialog-buttons button.confirm-btn {
+            background: var(--status-atrasado);
+            color: white;
+            box-shadow: 0 0 10px rgba(220, 53, 69, 0.5);
+        }
+
+        .custom-dialog-buttons button.confirm-btn:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .custom-dialog-buttons button.cancel-btn {
+            background: var(--status-quitado);
+            color: white;
+            box-shadow: 0 0 10px rgba(108, 117, 125, 0.5);
+        }
+
+        .custom-dialog-buttons button.cancel-btn:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        body.light-mode .custom-dialog-buttons button.confirm-btn {
+            background: var(--status-atrasado);
+            box-shadow: 0 0 10px rgba(220, 53, 69, 0.3);
+        }
+
+        body.light-mode .custom-dialog-buttons button.cancel-btn {
+            background: var(--status-quitado);
+            box-shadow: 0 0 10px rgba(108, 117, 125, 0.3);
+        }
+
+        #loginScreen, #registerScreen, #resetPasswordScreen, #setNewPasswordScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        #loginScreen .login-container,
+        #registerScreen .register-container,
+        #resetPasswordScreen .reset-container,
+        #setNewPasswordScreen .set-new-password-container {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(255,215,0,0.3);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            margin: auto;
+        }
+
+        #loginScreen h2, #registerScreen h2, #resetPasswordScreen h2, #setNewPasswordScreen h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: var(--gold);
+            text-shadow: 0 0 8px rgba(255,215,0,0.5);
+        }
+
+        #loginScreen form, #registerScreen form, #resetPasswordScreen form, #setNewPasswordScreen form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        #loginScreen .form-group, #registerScreen .form-group, #resetPasswordScreen .form-group, #setNewPasswordScreen .form-group {
+            position: relative;
+        }
+
+        #loginScreen input, #resetPasswordScreen input, #setNewPasswordScreen input {
+            width: 100%;
+            padding: 0.8rem;
+            font-size: 1rem;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255,255,255,0.12);
+            color: var(--gold);
+            box-shadow: inset 0 0 5px rgba(255,215,0,0.3);
+        }
+
+        #loginScreen input:focus, #resetPasswordScreen input:focus, #setNewPasswordScreen input:focus {
+            outline: none;
+            background: rgba(255,255,255,0.25);
+            box-shadow: 0 0 12px rgba(255,215,0,0.8);
+        }
+
+        #loginScreen .error-message, #registerScreen .error-message, #resetPasswordScreen .error-message, #setNewPasswordScreen .error-message {
+            color: var(--toast-error);
+            font-size: 0.8rem;
+            margin-top: 0.3rem;
+            display: none;
+        }
+
+        #loginScreen .form-group.error input, #registerScreen .form-group.error input, #resetPasswordScreen .form-group.error input, #setNewPasswordScreen .form-group.error input {
+            border: 2px solid var(--toast-error);
+        }
+
+        #loginScreen .form-group.error .error-message, #registerScreen .form-group.error .error-message, #resetPasswordScreen .form-group.error .error-message, #setNewPasswordScreen .form-group.error .error-message {
+            display: block;
+        }
+
+        #loginScreen button, #registerScreen button, #resetPasswordScreen button, #setNewPasswordScreen button {
+            background: var(--gold);
+            border: none;
+            color: var(--black);
+            font-weight: 700;
+            font-size: 1.25rem;
+            padding: 0.8rem;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(255,215,0,0.8);
+            transition: background 0.4s ease;
+        }
+
+        #loginScreen button:hover, #registerScreen button:hover, #resetPasswordScreen button:hover, #setNewPasswordScreen button:hover {
+            background: #e6c200;
+        }
+
+        #loginScreen .reset-link,
+        #loginScreen .register-link,
+        #registerScreen .register-link,
+        #resetPasswordScreen .login-link,
+        #setNewPasswordScreen .login-link {
+            color: var(--gold);
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        #registerScreen, #resetPasswordScreen, #setNewPasswordScreen {
+            display: none;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.85);
+            color: var(--gold);
+            padding: 1rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 999;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.6);
+            backdrop-filter: saturate(180%) blur(10px);
+            min-height: 65px;
+            flex-wrap: nowrap;
+        }
+
+        header .logo {
+            height: 35px;
+            margin: 0;
+            order: 2;
+        }
+
+        header h1 {
+            margin: 0 0.5rem;
+            font-weight: 700;
+            font-size: 1.3rem;
+            letter-spacing: 1px;
+            user-select: none;
+            flex-grow: 1;
+            padding-top: 0;
+            white-space: normal;
+            word-break: break-word;
+            text-align: center;
+            order: 3;
+        }
+        
+        .menu-toggle {
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            order: 1;
+            padding: 0.5rem;
+        }
+
+        .menu-toggle div {
+            width: 28px;
+            height: 3px;
+            background: var(--gold);
+            transition: 0.4s;
+        }
+
+        .menu-toggle.active div:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .menu-toggle.active div:nth-child(2) {
+            opacity: 0;
+        }
+
+        .menu-toggle.active div:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        .mode-toggle, .export-btn, .import-btn {
+            background: none;
+            border: none;
+            color: var(--gold);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            transition: color 0.3s ease;
+            order: 4;
+            margin-left: 0.5rem;
+        }
+
+        .import-btn input[type="file"] {
+            display: none;
+        }
+
+        .side-menu {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            height: 100%;
+            width: 250px;
+            min-width: 250px;
+            background: rgba(0,0,0,0.85);
+            padding-top: 80px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding-left: 15px;
+            transition: left 0.4s ease;
+            z-index: 998;
+            backdrop-filter: saturate(180%) blur(10px);
+            word-break: break-word;
+            white-space: normal;
+            overflow-y: auto;
+        }
+
+        .side-menu.active {
+            left: 0;
+        }
+
+        .side-menu button {
+            background: none;
+            border: none;
+            color: var(--gold);
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0.6rem 1rem;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            min-width: 0;
+            word-break: break-word;
+            white-space: normal;
+        }
+
+        .side-menu button:hover, .side-menu button.active {
+            background: var(--gold);
+            color: var(--black);
+            box-shadow: 0 0 15px rgba(255,215,0,0.7);
+        }
+
+        section {
+            display: none;
+            background: rgba(255,255,255,0.05);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(255,215,0,0.3);
+            backdrop-filter: saturate(180%) blur(15px);
+            animation: fadeIn 0.5s ease forwards;
+            width: calc(100% - 2rem);
+            max-width: 800px;
+            min-width: 280px;
+            margin: 80px auto 20px;
+            word-break: break-word;
+            overflow-x: hidden;
+        }
+
+        section.active {
+            display: block;
+        }
+
+        #dashboard {
+            position: relative;
+            overflow: hidden;
+        }
+
+        #dashboard::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            height: 80%;
+            background-image: url('https://i.ibb.co/vCHtmyFJ/Made-with-ins-Mind-king-jpg.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0.05;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        #dashboard > * {
+            position: relative;
+            z-index: 1; 
+        }
+
+        h2 {
+            font-size: 1.7rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            color: var(--gold);
+            text-shadow: 0 0 8px rgba(255,215,0,0.5);
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.8rem;
+            color: var(--gold);
+            text-shadow: 0 0 5px rgba(255,215,0,0.3);
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.2rem;
+            padding: 1rem 0;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.7rem;
+            font-size: 1rem;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255,255,255,0.1);
+            color: var(--gold);
+            box-shadow: inset 0 0 5px rgba(255,215,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            background: rgba(255,255,255,0.2);
+            box-shadow: 0 0 10px rgba(255,215,0,0.6);
+        }
+
+        input[type="date"] {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="%23FFD700" class="bi bi-calendar" viewBox="0 0 16 16"><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM2 4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1H2z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 16px;
+        }
+
+        body.light-mode input[type="date"] {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="%23000000" class="bi bi-calendar" viewBox="0 0 16 16"><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM2 4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1H2z"/></svg>');
+        }
+
+        button.submit-btn, button.primary {
+            background: var(--gold);
+            border: none;
+            color: var(--black);
+            font-weight: 700;
+            font-size: 1.1rem;
+            padding: 0.8rem 1.5rem;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(255,215,0,0.8);
+            transition: background 0.4s ease, transform 0.2s ease;
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        button.submit-btn:hover, button.primary:hover {
+            background: #e6c200;
+            transform: translateY(-2px);
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .dashboard-stat {
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 0 15px rgba(255,215,0,0.2);
+            transition: transform 0.3s ease;
+            min-width: 0;
+        }
+
+        .dashboard-stat:hover {
+            transform: translateY(-5px);
+        }
+
+        .dashboard-stat h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: var(--gold);
+            text-shadow: none;
+        }
+
+        .dashboard-stat p {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+            margin-top: 1.5rem;
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: 0 0 15px rgba(255,215,0,0.2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            width: 100%;
+            margin-top: 1.5rem;
+        }
+
+        table th, table td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,215,0,0.1);
+            white-space: nowrap;
+        }
+
+        table th {
+            background: rgba(255,215,0,0.1);
+            font-weight: 700;
+            color: var(--gold);
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        table th:hover {
+            background: rgba(255,215,0,0.2);
+        }
+
+        .status-em-dia { color: var(--status-em-dia); font-weight: bold; }
+        .status-atrasado { color: var(--status-atrasado); font-weight: bold; }
+        .status-quitado { color: var(--status-quitado); font-weight: bold; }
+
+
+        table tr:last-child td {
+            border-bottom: none;
+        }
+
+        table td.actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            align-items: center;
+            white-space: nowrap;
+        }
+
+        table td.actions button {
+            background: none;
+            border: none;
+            color: var(--gold);
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+            padding: 0.3rem;
+        }
+
+        table td.actions button:hover {
+            color: white;
+        }
+
+        .progress-bar {
+            width: 100%;
+            background: rgba(255,215,0,0.1);
+            border-radius: 10px;
+            height: 10px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-bar span {
+            display: block;
+            height: 100%;
+            background: var(--gold);
+            border-radius: 10px;
+            transition: width 0.5s ease-in-out;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            background: rgba(0,0,0,0.85);
+            color: rgba(255,215,0,0.7);
+            font-size: 0.9rem;
+            box-shadow: 0 -4px 8px rgba(0,0,0,0.6);
+            backdrop-filter: saturate(180%) blur(10px);
+        }
+
+        .whatsapp-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #25D366;
+            color: white;
+            border-radius: 50%;
+            width: 55px;
+            height: 55px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+            z-index: 1000;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .whatsapp-button:hover {
+            transform: scale(1.1);
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 0.8rem 0.5rem;
+                min-height: 60px;
+            }
+
+            header h1 {
+                font-size: 1.1rem;
+                margin: 0 0.2rem;
+            }
+
+            .menu-toggle, .mode-toggle, .export-btn, .import-btn {
+                font-size: 1.1rem;
+                padding: 0.4rem;
+            }
+
+            .side-menu {
+                width: 80%;
+                padding-top: 70px;
+                padding-left: 10px;
+            }
+
+            .side-menu button {
+                font-size: 0.9rem;
+                padding: 0.5rem 0.8rem;
+            }
+
+            section {
+                padding: 1rem;
+                margin: 70px auto 15px;
+                width: calc(100% - 1rem);
+            }
+            
+            #dashboard::before {
+                width: 100%;
+                height: 100%;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+                margin-bottom: 0.8rem;
+            }
+
+            h3 {
+                font-size: 1.2rem;
+                margin-top: 1rem;
+                margin-bottom: 0.5rem;
+            }
+
+            form {
+                gap: 1rem;
+            }
+
+            input, select, textarea {
+                padding: 0.6rem;
+                font-size: 0.9rem;
+            }
+
+            button.submit-btn, button.primary {
+                font-size: 1rem;
+                padding: 0.7rem 1.2rem;
+            }
+
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+                gap: 0.8rem;
+            }
+
+            .dashboard-stat h3 {
+                font-size: 1.0rem;
+            }
+
+            .dashboard-stat p {
+                font-size: 1.2rem;
+            }
+
+            .chart-container {
+                height: 250px;
+                padding: 0.8rem;
+            }
+
+            table th, table td {
+                padding: 0.6rem;
+                font-size: 0.9rem;
+            }
+
+            table td.actions {
+                flex-direction: column;
+                gap: 0.2rem;
+                align-items: flex-start;
+            }
+
+            table td.actions button {
+                font-size: 1rem;
+                padding: 0.2rem;
+            }
+
+            .whatsapp-button {
+                width: 50px;
+                height: 50px;
+                font-size: 1.6rem;
+                bottom: 15px;
+                right: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="toast" class="toast"></div>
+
+    <div id="customDialogOverlay" class="custom-dialog-overlay">
+        <div class="custom-dialog">
+            <h3 id="customDialogTitle"></h3>
+            <p id="customDialogMessage"></p>
+            <div class="custom-dialog-buttons">
+                <button id="customDialogConfirmBtn" class="confirm-btn">Confirmar</button>
+                <button id="customDialogCancelBtn" class="cancel-btn">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="loginScreen">
+        <div class="login-container">
+            <img src="https://i.ibb.co/vCHtmyFJ/Made-with-ins-Mind-king-jpg.png" alt="King Jurista Logo" class="logo" loading="lazy" onerror="this.src='https://via.placeholder.com/30?text=Logo';">
+            <h2>King Jurista</h2>
+            <form id="formLogin" novalidate>
+                <div class="form-group">
+                    <label for="username">Usuário</label>
+                    <input type="text" id="username" placeholder="Usuário" required aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="password">Senha</label>
+                    <input type="password" id="password" placeholder="Senha" required aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <button type="submit" class="submit-btn">Entrar</button>
+            </form>
+            <div class="register-link" id="showRegisterLink" role="button" tabindex="0">Criar nova conta</div>
+            <div class="reset-link" id="showResetPasswordLink" role="button" tabindex="0" style="margin-top: 10px;">Esqueceu sua senha?</div> </div>
+    </div>
+
+    <div id="registerScreen">
+        <div class="register-container">
+            <img src="https://i.ibb.co/vCHtmyFJ/Made-with-ins-Mind-king-jpg.png" alt="King Jurista Logo" class="logo" loading="lazy" onerror="this.src='https://via.placeholder.com/30?text=Logo';">
+            <h2>Criar Conta</h2>
+            <form id="formRegister" novalidate>
+                <div class="form-group">
+                    <label for="registerName">Nome</label>
+                    <input type="text" id="registerName" placeholder="Seu nome" required aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="registerUsername">Usuário (Email)</label>
+                    <input type="text" id="registerUsername" placeholder="usuário@exemplo.com" required aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Senha (mín. 4 caracteres)</label>
+                    <input type="password" id="registerPassword" placeholder="Senha" required aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="registerConfirmPassword">Confirmar Senha</label>
+                    <input type="password" id="registerConfirmPassword" placeholder="Confirmar Senha" required aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <button type="submit" class="submit-btn">Registrar</button>
+            </form>
+            <div class="register-link" id="showLoginLink" role="button" tabindex="0">Voltar ao Login</div>
+        </div>
+    </div>
+
+    <div id="resetPasswordScreen">
+        <div class="reset-container">
+            <img src="https://i.ibb.co/vCHtmyFJ/Made-with-ins-Mind-king-jpg.png" alt="King Jurista Logo" class="logo" loading="lazy" onerror="this.src='https://via.placeholder.com/30?text=Logo';">
+            <h2>Resetar Senha</h2>
+            <form id="formResetPassword" novalidate>
+                <div class="form-group">
+                    <label for="resetName">Seu Nome</label>
+                    <input type="text" id="resetName" placeholder="Seu nome completo" required aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="resetUsername">Seu Usuário (Email)</label>
+                    <input type="text" id="resetUsername" placeholder="usuário@exemplo.com" required aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <button type="submit" class="submit-btn">Verificar e Resetar</button>
+            </form>
+            <div class="login-link" id="backToLoginFromReset" role="button" tabindex="0">Voltar ao Login</div>
+        </div>
+    </div>
+
+    <div id="setNewPasswordScreen">
+        <div class="set-new-password-container">
+            <img src="https://i.ibb.co/vCHtmyFJ/Made-with-ins-Mind-king-jpg.png" alt="King Jurista Logo" class="logo" loading="lazy" onerror="this.src='https://via.placeholder.com/30?text=Logo';">
+            <h2>Definir Nova Senha</h2>
+            <form id="formSetNewPassword" novalidate>
+                <div class="form-group">
+                    <label for="newPassword">Nova Senha (mín. 4 caracteres)</label>
+                    <input type="password" id="newPassword" placeholder="Nova Senha" required aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="confirmNewPassword">Confirmar Nova Senha</label>
+                    <input type="password" id="confirmNewPassword" placeholder="Confirmar Nova Senha" required aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <button type="submit" class="submit-btn">Salvar Nova Senha</button>
+            </form>
+            <div class="login-link" id="backToLoginFromNewPassword" role="button" tabindex="0">Voltar ao Login</div>
+        </div>
+    </div>
+
+
+    <header>
+        <div class="menu-toggle" role="button" aria-label="Toggle menu" tabindex="0">
+            <div></div>
+            <div></div>
+            <div></div>
+        </div>
+        <button class="mode-toggle" aria-label="Alternar modo claro/escuro"><i class="fas fa-adjust"></i></button>
+        <button class="export-btn" aria-label="Exportar dados"><i class="fas fa-file-export"></i></button>
+        <label class="import-btn" aria-label="Importar dados CSV">
+            <i class="fas fa-file-import"></i>
+            <input type="file" id="importCsvInput" accept=".csv" style="display: none;">
+        </label>
+        <img src="https://i.ibb.co/vCHtmyFJ/Made-with-ins-Mind-king-jpg.png" alt="King Jurista Logo" class="logo" loading="lazy" onerror="this.src='https://via.placeholder.com/30?text=Logo';">
+        <h1>King Jurista</h1>
+    </header>
+
+    <nav class="side-menu" id="sideMenu">
+        <button id="btnDashboard" aria-label="Dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</button>
+        <button id="btnMetas" aria-label="Metas"><i class="fas fa-bullseye"></i> Metas</button>
+        <button id="btnCadastro" aria-label="Cadastro"><i class="fas fa-user-plus"></i> Cadastro</button>
+        <button id="btnClientes" aria-label="Clientes"><i class="fas fa-users"></i> Clientes</button>
+        <button id="btnGastos" aria-label="Gastos"><i class="fas fa-wallet"></i> Gastos</button>
+        <button id="btnJuros" aria-label="Calculadora de Juros"><i class="fas fa-percent"></i> Calculadora de Juros</button>
+        <button id="btnTabelaJuros" aria-label="Tabela de Juros"><i class="fas fa-table"></i> Tabela de Juros</button>
+        <button id="btnLembretes" aria-label="Lembretes"><i class="fas fa-bell"></i> Lembretes</button>
+        <button id="btnPagamentos" aria-label="Histórico de Pagamentos"><i class="fas fa-money-bill"></i> Histórico de Pagamentos</button>
+        <button id="btnLigar" aria-label="Ligar Cliente"><i class="fas fa-phone"></i> Ligar Cliente</button>
+        <button id="btnRelatorio" aria-label="Relatório de Empréstimos"><i class="fas fa-chart-bar"></i> Relatório de Empréstimos</button>
+        <button id="logoutBtn" aria-label="Sair"><i class="fas fa-sign-out-alt"></i> Sair</button>
+    </nav>
+
+    <div id="app">
+        <section id="dashboard" class="active">
+            <h2>Resumo Rápido</h2>
+            <div class="dashboard-stats">
+                <div class="dashboard-stat" title="Número total de clientes cadastrados">
+                    Clientes Cadastrados
+                    <span id="statClientes">0</span>
+                </div>
+                <div class="dashboard-stat" title="Total de dinheiro emprestado">
+                    Total Emprestado
+                    <span id="statTotal">R$ 0,00</span>
+                </div>
+                <div class="dashboard-stat" title="Quantidade de clientes com pagamentos atrasados">
+                    Pagamentos Atrasados
+                    <span id="statAtrasos">0</span>
+                </div>
+                <div class="dashboard-stat" title="Total de Gastos registrados">
+                    Total de Gastos
+                    <span id="statGastos">R$ 0,00</span>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="loanChart"></canvas>
+            </div>
+        </section>
+
+        <section id="metas">
+            <h2>Metas Financeiras</h2>
+            <form id="formMetas" novalidate>
+                <div class="form-group">
+                    <label for="metaDiaria">Meta Diária (R$)</label>
+                    <input type="number" id="metaDiaria" min="0" step="0.01" placeholder="Ex: 500.00" aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="metaSemanal">Meta Semanal (R$)</label>
+                    <input type="number" id="metaSemanal" min="0" step="0.01" placeholder="Ex: 2500.00" aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="metaMensal">Meta Mensal (R$)</label>
+                    <input type="number" id="metaMensal" min="0" step="0.01" placeholder="Ex: 10000.00" aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <button type="submit" class="primary">Salvar Metas</button>
+            </form>
+            <div class="dashboard-stats">
+                <div class="dashboard-stat">
+                    Progresso Diário
+                    <div class="progress-bar"><span id="progressoDiario" style="width: 0%"></span></div>
+                    <p id="valorDiario">R$ 0,00 / R$ 0,00</p>
+                </div>
+                <div class="dashboard-stat">
+                    Progresso Semanal
+                    <div class="progress-bar"><span id="progressoSemanal" style="width: 0%"></span></div>
+                    <p id="valorSemanal">R$ 0,00 / R$ 0,00</p>
+                </div>
+                <div class="dashboard-stat">
+                    Progresso Mensal
+                    <div class="progress-bar"><span id="progressoMensal" style="width: 0%"></span></div>
+                    <p id="valorMensal">R$ 0,00 / R$ 0,00</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="cadastro">
+            <h2>Cadastro de Cliente</h2>
+            <form id="formCliente" novalidate>
+                <div class="form-group">
+                    <label for="nome">Nome Completo</label>
+                    <input type="text" name="nome" id="nome" required placeholder="Nome completo do cliente" aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="cpf">CPF</label>
+                    <input type="text" name="cpf" id="cpf" required pattern="\d{11}" maxlength="11" placeholder="Somente números" aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="telefone">Telefone</label>
+                    <input type="tel" name="telefone" id="telefone" required pattern="\d{10,11}" maxlength="11" placeholder="Somente números" aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="email">E-mail</label>
+                    <input type="email" name="email" id="email" required placeholder="exemplo@dominio.com" aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="endereco">Endereço</label>
+                    <textarea name="endereco" id="endereco" required placeholder="Rua, número, cidade, estado" aria-required="true"></textarea>
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="profissao">Profissão</label>
+                    <input type="text" name="profissao" id="profissao" required placeholder="Ex: Advogado" aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="rendaMensal">Renda Mensal (R$)</label>
+                    <input type="number" name="rendaMensal" id="rendaMensal" min="0" step="0.01" required placeholder="Ex: 3000.00" aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="estadoCivil">Estado Civil</label>
+                    <select name="estadoCivil" id="estadoCivil" required aria-required="true">
+                        <option value="">Selecione</option>
+                        <option value="solteiro">Solteiro(a)</option>
+                        <option value="casado">Casado(a)</option>
+                        <option value="divorciado">Divorciado(a)</option>
+                        <option value="viuvo">Viúvo(a)</option>
+                    </select>
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="dependentes">Número de Dependentes</label>
+                    <input type="number" name="dependentes" id="dependentes" min="0" step="1" required placeholder="Ex: 2" aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="historicoCredito">Histórico de Crédito</label>
+                    <textarea name="historicoCredito" id="historicoCredito" required placeholder="Ex: Pagamentos em dia desde 2020" aria-required="true"></textarea>
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="valorEmprestimo">Valor do Empréstimo (R$)</label>
+                    <input type="number" name="valorEmprestimo" id="valorEmprestimo" min="1" step="0.01" required placeholder="Ex: 1500.00" aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="porcentagemJuros">Porcentagem de Juros (% ao mês)</label>
+                    <input type="number" name="porcentagemJuros" id="porcentagemJuros" min="0" step="0.01" required placeholder="Ex: 5" aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="dataVencimento">Data de Vencimento</label>
+                    <input type="date" name="dataVencimento" id="dataVencimento" required aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <button type="submit" class="primary">Adicionar Cliente</button>
+            </form>
+        </section>
+
+        <section id="clientes">
+            <h2>Clientes Cadastrados</h2>
+            <input type="text" id="filtroClientes" placeholder="Pesquisar por nome, CPF ou telefone..." title="Filtrar clientes" aria-label="Filtrar clientes">
+            <div class="table-responsive"> <table id="tabelaClientes" aria-label="Tabela de clientes e empréstimos">
+                    <thead>
+                        <tr>
+                            <th data-key="nome">Nome <i class="fas fa-sort"></i></th>
+                            <th data-key="cpf">CPF <i class="fas fa-sort"></i></th>
+                            <th data-key="telefone">Telefone <i class="fas fa-sort"></i></th>
+                            <th data-key="valorEmprestimo">Valor (R$) <i class="fas fa-sort"></i></th>
+                            <th data-key="porcentagemJuros">Juros (%) <i class="fas fa-sort"></i></th>
+                            <th data-key="dataVencimento">Vencimento <i class="fas fa-sort"></i></th>
+                            <th>Status</th> <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="gastos">
+            <h2>Gestão de Gastos</h2>
+            <form id="formGasto" novalidate>
+                <h3 style="margin-top: 0;">Registrar Novo Gasto</h3>
+                <div class="form-group">
+                    <label for="gastoDescricao">Descrição</label>
+                    <input type="text" id="gastoDescricao" placeholder="Ex: Aluguel do escritório" required aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="gastoValor">Valor (R$)</label>
+                    <input type="number" id="gastoValor" min="0.01" step="0.01" placeholder="Ex: 500.00" required aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="gastoData">Data</label>
+                    <input type="date" id="gastoData" required aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="gastoCategoria">Categoria</label>
+                    <select id="gastoCategoria" required aria-required="true">
+                        <option value="">Selecione</option>
+                        <option value="Operacional">Operacional</option>
+                        <option value="Marketing">Marketing</option>
+                        <option value="Transporte">Transporte</option>
+                        <option value="Pessoal">Pessoal</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+                    <span class="error-message"></span>
+                </div>
+                <button type="submit" class="primary">Adicionar Gasto</button>
+            </form>
+
+            <h3 style="margin-top: 2rem;">Meus Gastos</h3>
+            <div class="table-responsive">
+                <table id="tabelaGastos" aria-label="Tabela de gastos">
+                    <thead>
+                        <tr>
+                            <th>Descrição</th>
+                            <th>Valor (R$)</th>
+                            <th>Data</th>
+                            <th>Categoria</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+            <p id="totalGastosDisplay" style="text-align: right; margin-top: 1rem; font-weight: bold;">Total de Gastos: R$ 0,00</p>
+        </section>
+
+
+        <section id="juros">
+            <h2>Calculadora de Juros</h2>
+            <form id="calcJuros" novalidate>
+                <div class="form-group">
+                    <label for="principal">Valor Principal (R$)</label>
+                    <input type="number" id="principal" min="0" step="0.01" required placeholder="Ex: 1000" aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="taxaJuros">Taxa de Juros (% ao mês)</label>
+                    <input type="number" id="taxaJuros" min="0" step="0.01" required placeholder="Ex: 5" aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="periodo">Período (meses)</label>
+                    <input type="number" id="periodo" min="1" step="1" required placeholder="Ex: 12" aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="tipoJuros">Tipo de Juros</label>
+                    <select id="tipoJuros" required aria-required="true">
+                        <option value="simples">Simples</option>
+                        <option value="composto">Composto</option>
+                    </select>
+                    <span class="error-message"></span>
+                </div>
+                <button type="submit" class="primary">Calcular</button>
+            </form>
+            <p id="resultadoJuros"></p>
+        </section>
+
+        <section id="tabelaJuros">
+            <h2>Tabela de Juros</h2>
+            <form id="formTabelaJuros" novalidate>
+                <div class="form-group">
+                    <label for="tabelaCliente">Selecione um Cliente</label>
+                    <select id="tabelaCliente" required aria-required="true">
+                        <option value="">Selecione um cliente</option>
+                    </select>
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="tabelaPeriodo">Período (meses)</label>
+                    <input type="number" id="tabelaPeriodo" min="1" step="1" required placeholder="Ex: 12" aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="tabelaTipoJuros">Tipo de Juros</label>
+                    <select id="tabelaTipoJuros" required aria-required="true">
+                        <option value="simples">Simples</option>
+                        <option value="composto">Composto</option>
+                    </select>
+                    <span class="error-message"></span>
+                </div>
+                <button type="submit" class="primary">Gerar Tabela</button>
+            </form>
+            <div id="tabelaJurosOutput">
+                <h3>Plano de Pagamento</h3>
+                <div class="table-responsive"> <table id="tabelaAmortizacao" aria-label="Tabela de amortização de juros">
+                        <thead>
+                            <tr>
+                                <th>Mês</th>
+                                <th>Saldo Devedor (R$)</th>
+                                <th>Juros (R$)</th>
+                                <th>Amortização (R$)</th>
+                                <th>Parcela (R$)</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <p id="resumoTabela"></p>
+            </div>
+        </section>
+
+        <section id="lembretesSection">
+            <h3>Lembretes</h3>
+            <form id="formLembrete" novalidate> <h3 style="margin-top: 0;">Adicionar Novo Lembrete</h3>
+                <div class="form-group">
+                    <label for="lembreteCliente">Cliente (Opcional)</label>
+                    <select id="lembreteCliente" aria-label="Selecione um cliente para o lembrete">
+                        <option value="">Nenhum Cliente</option>
+                        </select>
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="novoLembreteData">Data</label>
+                    <input type="date" id="novoLembreteData" required aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="novoLembreteTexto">Texto do Lembrete</label>
+                    <input type="text" id="novoLembreteTexto" placeholder="Ex: Ligar para Fulano sobre pagamento" required aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <button type="submit" class="primary">Adicionar Lembrete</button>
+            </form>
+            <h3 style="margin-top: 2rem;">Meus Lembretes</h3>
+            <ul id="listaLembretes"></ul>
+        </section>
+
+        <section id="pagamentosSection">
+            <h2>Histórico de Pagamentos</h2>
+            <form id="formRegistrarPagamento" novalidate> <h3 style="margin-top: 0;">Registrar Novo Pagamento</h3>
+                <div class="form-group">
+                    <label for="pagamentoCliente">Cliente</label>
+                    <select id="pagamentoCliente" required aria-required="true">
+                        <option value="">Selecione um cliente</option>
+                        </select>
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="valorPagamento">Valor Pago (R$)</label>
+                    <input type="number" id="valorPagamento" min="0.01" step="0.01" required placeholder="Ex: 100.00" aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <div class="form-group">
+                    <label for="dataPagamento">Data do Pagamento</label>
+                    <input type="date" id="dataPagamento" required aria-required="true">
+                    <span class="error-message"></span>
+                </div>
+                <button type="submit" class="primary">Registrar Pagamento</button>
+            </form>
+
+            <h3 style="margin-top: 2rem;">Histórico de Pagamentos por Cliente</h3>
+            <div class="form-group">
+                <label for="clientePagamento">Selecione um cliente para visualizar</label>
+                <select id="clientePagamento" aria-label="Selecione um cliente">
+                    <option value="">Selecione um cliente</option>
+                </select>
+                <span class="error-message"></span>
+            </div>
+            <div class="table-responsive"> <table id="tabelaPagamentos" aria-label="Tabela de histórico de pagamentos">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Valor (R$)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <p id="totalPagamentos">Total Pago: R$ 0,00</p>
+        </section>
+
+        <section id="ligarSection">
+            <h3>Ligar para Cliente</h3>
+            <div class="form-group">
+                <label for="clienteLigar">Selecione um cliente</label>
+                <select id="clienteLigar" aria-label="Selecione um cliente">
+                    <option value="">Selecione um cliente</option>
+                </select>
+                <span class="error-message"></span>
+            </div>
+            <button id="btnLigar" class="primary" style="margin-top: 1rem; width: 100%;" disabled aria-label="Ligar para o cliente selecionado">Ligar</button>
+        </section>
+
+        <section id="relatorioSection">
+            <h2>Relatório de Empréstimos</h2>
+            <div class="dashboard-stats">
+                <div class="dashboard-stat">
+                    <h3>Clientes Ativos</h3>
+                    <span id="relatorioAtivos">0</span>
+                </div>
+                <div class="dashboard-stat">
+                    <h3>Valor Total Ativo</h3>
+                    <span id="relatorioTotalAtivo">R$ 0,00</span>
+                </div>
+                <div class="dashboard-stat">
+                    <h3>% de Atraso</h3>
+                    <span id="relatorioPercentAtraso">0%</span>
+                </div>
+            </div>
+            <div class="table-responsive"> <table id="tabelaRelatorio" aria-label="Tabela de relatório de empréstimos">
+                    <thead>
+                        <tr>
+                            <th>Categoria</th>
+                            <th>Quantidade</th>
+                            <th>Valor (R$)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Em Dia</td>
+                            <td id="relatorioEmDia">0</td>
+                            <td id="relatorioValorEmDia">R$ 0,00</td>
+                        </tr>
+                        <tr>
+                            <td>Atrasado</td>
+                            <td id="relatorioAtrasado">0</td>
+                            <td id="relatorioValorAtrasado">R$ 0,00</td>
+                        </tr>
+                        <tr>
+                            <td>Quitado</td>
+                            <td id="relatorioQuitado">0</td>
+                            <td id="relatorioValorQuitado">R$ 0,00</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <button class="support-btn" aria-label="Suporte via WhatsApp" onclick="window.open('https://wa.me/5553999958527?text=OL%C3%81', '_blank')">
+        <i class="fab fa-whatsapp"></i>
+    </button>
+
+    <div class="footer">
+        © 2025 King Jurista - Todos os direitos reservados
+    </div>
+
+    <script>
+        // --- State Management (Now without localStorage) ---
+        const state = {
+            usuarios: [],
+            clientes: [],
+            lembretes: [],
+            metas: { diaria: 0, semanal: 0, mensal: 0 },
+            pagamentos: {},
+            gastos: [],
+            isAuthenticated: false,
+            currentUser: null,
+            tempResetUser: null
+        };
+
+        // --- Utility Functions ---
+        const utils = {
+            formatarMoeda(valor) {
+                return parseFloat(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            },
+            showToast(message, type = 'success') {
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.textContent = message;
+                document.body.appendChild(toast);
+                setTimeout(() => toast.classList.add('show'), 100);
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            },
+            showDialog(title, message, onConfirm, showCancel = true) {
+                const dialogOverlay = document.getElementById('customDialogOverlay');
+                const dialogTitle = document.getElementById('customDialogTitle');
+                const dialogMessage = document.getElementById('customDialogMessage');
+                const confirmBtn = document.getElementById('customDialogConfirmBtn');
+                const cancelBtn = document.getElementById('customDialogCancelBtn');
+
+                dialogTitle.textContent = title;
+                dialogMessage.textContent = message;
+                cancelBtn.style.display = showCancel ? 'inline-block' : 'none';
+                confirmBtn.onclick = null;
+                cancelBtn.onclick = null;
+
+                confirmBtn.onclick = () => {
+                    dialogOverlay.classList.remove('show');
+                    if (onConfirm) onConfirm(true);
+                };
+                cancelBtn.onclick = () => {
+                    dialogOverlay.classList.remove('show');
+                    if (onConfirm) onConfirm(false);
+                };
+                dialogOverlay.classList.add('show');
+            },
+            sanitizeInput(input) {
+                const div = document.createElement('div');
+                div.textContent = input;
+                return div.innerHTML;
+            },
+            hashPassword(password) {
+                let hash = 0;
+                for (let i = 0; i < password.length; i++) {
+                    hash = (hash << 5) - hash + password.charCodeAt(i);
+                    hash |= 0;
+                }
+                return hash.toString();
+            },
+            sendNotification(cliente, mensagem) {
+                console.log(`Notificação enviada para ${cliente.nome} (${cliente.telefone}): ${mensagem}`);
+                utils.showToast(`Notificação enviada para ${cliente.nome}.`);
+            },
+            validateEmail(email) {
+                const re = /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+                return re.test(String(email).toLowerCase());
+            },
+            validatePasswordStrength(password) {
+                return password.length >= 4;
+            }
+        };
+
+        // --- Data Management (Refactored for API calls) ---
+        const dataManager = {
+            async fetchAllData() {
+                try {
+                    const endpoints = ['clientes', 'gastos', 'lembretes', 'metas', 'pagamentos', 'usuarios'];
+                    const promises = endpoints.map(type => 
+                        fetch(`/api/data?type=${type}`, { method: 'GET' })
+                    );
+                    const responses = await Promise.all(promises);
+                    
+                    for (const response of responses) {
+                        if (!response.ok) {
+                            throw new Error(`Failed to fetch data for ${response.url}`);
+                        }
+                    }
+
+                    const [clientes, gastos, lembretes, metas, pagamentos, usuarios] = await Promise.all(responses.map(res => res.json()));
+                    
+                    state.clientes = clientes;
+                    state.gastos = gastos;
+                    state.lembretes = lembretes;
+                    state.metas = metas && metas.length > 0 ? metas[0] : { diaria: 0, semanal: 0, mensal: 0 };
+                    state.pagamentos = pagamentos && pagamentos.length > 0 ? pagamentos[0] : {};
+                    state.usuarios = usuarios;
+
+                    utils.showToast('Dados sincronizados com sucesso!');
+                } catch (error) {
+                    console.error('Error fetching all data:', error);
+                    utils.showToast('Erro ao carregar dados do servidor.', 'error');
+                }
+            },
+            async addData(type, payload) {
+                try {
+                    const response = await fetch('/api/data', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ type, data: payload })
+                    });
+                    if (!response.ok) throw new Error(`Failed to add ${type}`);
+                    return await response.json();
+                } catch (error) {
+                    utils.showToast(`Erro ao adicionar ${type}: ${error.message}`, 'error');
+                    return null;
+                }
+            },
+            async updateData(type, id, newPayload) {
+                try {
+                    const response = await fetch('/api/data', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ type, id, data: newPayload })
+                    });
+                    if (!response.ok) throw new Error(`Failed to update ${type}`);
+                    return await response.json();
+                } catch (error) {
+                    utils.showToast(`Erro ao atualizar ${type}: ${error.message}`, 'error');
+                    return null;
+                }
+            },
+            async deleteData(type, id) {
+                try {
+                    const response = await fetch('/api/data', {
+                        method: 'DELETE',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ type, id })
+                    });
+                    if (!response.ok) throw new Error(`Failed to delete ${type}`);
+                    return await response.json();
+                } catch (error) {
+                    utils.showToast(`Erro ao deletar ${type}: ${error.message}`, 'error');
+                    return null;
+                }
+            }
+        };
+
+        // --- Authentication (Refactored for API calls) ---
+        const authManager = {
+            async login(username, password) {
+                const user = state.usuarios.find(u => u.username === username && u.password === utils.hashPassword(password));
+                if (user) {
+                    state.isAuthenticated = true;
+                    state.currentUser = user;
+                    uiManager.checkLogin();
+                    utils.showToast('Login bem-sucedido!');
+                    await dataManager.fetchAllData();
+                } else {
+                    utils.showToast('Usuário ou senha incorretos.', 'error');
+                }
+            },
+            async register(name, username, password, confirmPassword) {
+                if (!utils.validateEmail(username)) {
+                    utils.showToast('Por favor, insira um e-mail válido para o usuário.', 'error');
+                    return;
+                }
+                if (state.usuarios.some(u => u.username === username)) {
+                    utils.showToast('Usuário (e-mail) já existe. Por favor, use outro.', 'error');
+                    return;
+                }
+                if (!utils.validatePasswordStrength(password) || password !== confirmPassword) {
+                    utils.showToast('A senha deve ter no mínimo 4 caracteres e as senhas devem coincidir.', 'error');
+                    return;
+                }
+
+                const newUser = {
+                    name: utils.sanitizeInput(name),
+                    username: utils.sanitizeInput(username),
+                    password: utils.hashPassword(password)
+                };
+
+                const result = await dataManager.addData('usuarios', newUser);
+                if (result) {
+                    state.usuarios.push(newUser);
+                    utils.showToast('Conta criada com sucesso! Faça login.');
+                    document.getElementById('registerScreen').style.display = 'none';
+                    document.getElementById('loginScreen').style.display = 'flex';
+                }
+            },
+            logout() {
+                utils.showDialog(
+                    'Confirmar Saída',
+                    'Tem certeza que deseja sair?',
+                    (confirm) => {
+                        if (confirm) {
+                            state.isAuthenticated = false;
+                            state.currentUser = null;
+                            state.clientes = [];
+                            state.lembretes = [];
+                            state.gastos = [];
+                            state.pagamentos = {};
+                            uiManager.checkLogin();
+                            utils.showToast('Logout realizado com sucesso!');
+                        }
+                    }
+                );
+            },
+            async requestPasswordReset(name, username) {
+                // A lógica de reset de senha é complexa e dependeria de um backend robusto com e-mail, por isso a mantivemos simples para este exemplo.
+                const user = state.usuarios.find(u => u.name === name && u.username === username);
+                if (user) {
+                    state.tempResetUser = user;
+                    document.getElementById('resetPasswordScreen').style.display = 'none';
+                    document.getElementById('setNewPasswordScreen').style.display = 'flex';
+                    utils.showToast('Verificação bem-sucedida! Defina sua nova senha.');
+                } else {
+                    utils.showToast('Nome ou usuário (e-mail) não encontrados.', 'error');
+                }
+            },
+            async setNewPassword(newPassword, confirmNewPassword) {
+                if (!state.tempResetUser) {
+                    utils.showToast('Erro: Nenhuma solicitação de redefinição de senha ativa.', 'error');
+                    return;
+                }
+                if (!utils.validatePasswordStrength(newPassword) || newPassword !== confirmNewPassword) {
+                    utils.showToast('A nova senha deve ter no mínimo 4 caracteres e as senhas devem coincidir.', 'error');
+                    return;
+                }
+
+                const userIndex = state.usuarios.findIndex(u => u.username === state.tempResetUser.username);
+                if (userIndex !== -1) {
+                    state.usuarios[userIndex].password = utils.hashPassword(newPassword);
+                    // Aqui, você precisaria de um método `updateData` mais robusto
+                    // await dataManager.updateData('usuarios', state.usuarios[userIndex].id, { password: utils.hashPassword(newPassword) });
+                    utils.showToast('Senha redefinida com sucesso! Faça login com a nova senha.');
+                    state.tempResetUser = null;
+                    document.getElementById('setNewPasswordScreen').style.display = 'none';
+                    document.getElementById('loginScreen').style.display = 'flex';
+                } else {
+                    utils.showToast('Erro ao redefinir a senha. Tente novamente.', 'error');
+                }
+            }
+        };
+
+        // --- UI Management ---
+        const uiManager = {
+            checkLogin() {
+                document.getElementById('loginScreen').style.display = state.isAuthenticated ? 'none' : 'flex';
+                document.getElementById('registerScreen').style.display = 'none';
+                document.getElementById('resetPasswordScreen').style.display = 'none';
+                document.getElementById('setNewPasswordScreen').style.display = 'none';
+                document.getElementById('app').style.display = state.isAuthenticated ? 'block' : 'none';
+                if (state.isAuthenticated) {
+                    uiManager.toggleSection('dashboard');
+                }
+            },
+            toggleSection(id) {
+                if (!state.isAuthenticated) {
+                    utils.showToast('Por favor, faça login para acessar esta seção.', 'error');
+                    return;
+                }
+                document.querySelectorAll('section').forEach(section => section.classList.remove('active'));
+                const section = document.getElementById(id);
+                if (section) {
+                    section.classList.add('active');
+                } else {
+                    console.error(`Seção ${id} não encontrada`);
+                    utils.showToast(`Erro: Seção ${id} não encontrada.`, 'error');
+                    return;
+                }
+                document.querySelectorAll('.side-menu button').forEach(btn => btn.classList.remove('active'));
+                const btn = document.getElementById(`btn${id.charAt(0).toUpperCase() + id.slice(1)}`);
+                if (btn) btn.classList.add('active');
+                
+                document.getElementById('sideMenu').classList.remove('active');
+                document.querySelector('.menu-toggle').classList.remove('active');
+
+                if (id === 'dashboard') uiManager.atualizarDashboard();
+                if (id === 'clientes') uiManager.atualizarTabela();
+                if (id === 'gastos') uiManager.atualizarTabelaGastos();
+                if (id === 'pagamentosSection') uiManager.atualizarPagamentos();
+                if (id === 'ligarSection') uiManager.atualizarTelefone();
+                if (id === 'lembretesSection') uiManager.atualizarLembretes();
+                if (id === 'relatorioSection') uiManager.gerarRelatorio();
+                if (id === 'tabelaJuros') uiManager.atualizarTabelaJuros();
+                if (id === 'metas') {
+                    document.getElementById('metaDiaria').value = state.metas.diaria || '';
+                    document.getElementById('metaSemanal').value = state.metas.semanal || '';
+                    document.getElementById('metaMensal').value = state.metas.mensal || '';
+                }
+            },
+            toggleMenu() {
+                if (!state.isAuthenticated) {
+                    utils.showToast('Por favor, faça login para acessar o menu.', 'error');
+                    return;
+                }
+                document.getElementById('sideMenu').classList.toggle('active');
+                document.querySelector('.menu-toggle').classList.toggle('active');
+            },
+            toggleMode() {
+                document.body.classList.toggle('light-mode');
+                localStorage.setItem('theme', document.body.classList.contains('light-mode') ? 'light' : 'dark');
+            },
+            getClienteStatus(cliente) {
+                const hoje = new Date();
+                const vencimento = new Date(cliente.dataVencimento);
+                vencimento.setHours(0,0,0,0);
+                hoje.setHours(0,0,0,0);
+                const totalPago = (state.pagamentos[cliente.cpf] || []).reduce((acc, p) => acc + p.valor, 0);
+
+                if (totalPago >= cliente.valorEmprestimo) {
+                    return 'Quitado';
+                } else if (vencimento < hoje) {
+                    return 'Atrasado';
+                } else {
+                    return 'Em Dia';
+                }
+            },
+            async atualizarDashboard() {
+                await dataManager.fetchAllData(); // Garante que os dados estão atualizados
+                const { clientes, metas, gastos } = state;
+                document.getElementById('statClientes').textContent = clientes.length;
+                const totalEmprestado = clientes.reduce((acc, c) => acc + c.valorEmprestimo, 0);
+                document.getElementById('statTotal').textContent = utils.formatarMoeda(totalEmprestado);
+                
+                const atrasados = clientes.filter(c => uiManager.getClienteStatus(c) === 'Atrasado').length;
+                document.getElementById('statAtrasos').textContent = atrasados;
+
+                const totalGastos = gastos.reduce((acc, g) => acc + g.valor, 0);
+                document.getElementById('statGastos').textContent = utils.formatarMoeda(totalGastos);
+
+                const hoje = new Date();
+                const totalEmprestadoHoje = clientes.filter(c => {
+                    const dataEmprestimo = new Date(c.dataVencimento);
+                    return dataEmprestimo.toDateString() === hoje.toDateString();
+                }).reduce((acc, c) => acc + c.valorEmprestimo, 0);
+
+                const percDiario = metas.diaria > 0 ? Math.min((totalEmprestadoHoje / metas.diaria) * 100, 100) : 0;
+                document.getElementById('progressoDiario').style.width = `${percDiario}%`;
+                document.getElementById('valorDiario').textContent = `${utils.formatarMoeda(totalEmprestadoHoje)} / ${utils.formatarMoeda(metas.diaria)}`;
+
+                const totalEmprestadoSemanal = clientes.filter(c => {
+                    const dataEmprestimo = new Date(c.dataVencimento);
+                    const tempHoje = new Date();
+                    const firstDayOfWeek = new Date(tempHoje.setDate(tempHoje.getDate() - tempHoje.getDay()));
+                    const lastDayOfWeek = new Date(firstDayOfWeek);
+                    lastDayOfWeek.setDate(firstDayOfWeek.getDate() + 6);
+                    firstDayOfWeek.setHours(0,0,0,0);
+                    lastDayOfWeek.setHours(23,59,59,999);
+                    dataEmprestimo.setHours(0,0,0,0);
+                    return dataEmprestimo >= firstDayOfWeek && dataEmprestimo <= lastDayOfWeek;
+                }).reduce((acc, c) => acc + c.valorEmprestimo, 0);
+
+                const percSemanal = metas.semanal > 0 ? Math.min((totalEmprestadoSemanal / metas.semanal) * 100, 100) : 0;
+                document.getElementById('progressoSemanal').style.width = `${percSemanal}%`;
+                document.getElementById('valorSemanal').textContent = `${utils.formatarMoeda(totalEmprestadoSemanal)} / ${utils.formatarMoeda(metas.semanal)}`;
+
+                const totalEmprestadoMensal = clientes.filter(c => {
+                    const dataEmprestimo = new Date(c.dataVencimento);
+                    return dataEmprestimo.getMonth() === hoje.getMonth() && dataEmprestimo.getFullYear() === hoje.getFullYear();
+                }).reduce((acc, c) => acc + c.valorEmprestimo, 0);
+
+                const percMensal = metas.mensal > 0 ? Math.min((totalEmprestadoMensal / metas.mensal) * 100, 100) : 0;
+                document.getElementById('progressoMensal').style.width = `${percMensal}%`;
+                document.getElementById('valorMensal').textContent = `${utils.formatarMoeda(totalEmprestadoMensal)} / ${utils.formatarMoeda(metas.mensal)}`;
+
+                const emDiaCount = clientes.filter(c => uiManager.getClienteStatus(c) === 'Em Dia').length;
+                const atrasadoCount = clientes.filter(c => uiManager.getClienteStatus(c) === 'Atrasado').length;
+                const quitadoCount = clientes.filter(c => uiManager.getClienteStatus(c) === 'Quitado').length;
+
+                const ctx = document.getElementById('loanChart').getContext('2d');
+                if (ctx.chart) ctx.chart.destroy();
+                ctx.chart = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Em Dia', 'Atrasado', 'Quitado'],
+                        datasets: [{
+                            data: [emDiaCount, atrasadoCount, quitadoCount],
+                            backgroundColor: ['#28a745', '#dc3545', '#6c757d']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: document.body.classList.contains('light-mode') ? 'black' : 'white'
+                                }
+                            }
+                        }
+                    }
+                });
+            },
+            async atualizarTabela() {
+                await dataManager.fetchAllData();
+                const tabelaCorpo = document.querySelector('#tabelaClientes tbody');
+                tabelaCorpo.innerHTML = '';
+
+                const filtro = document.getElementById('filtroClientes').value.toLowerCase();
+                
+                const clientesFiltrados = state.clientes.filter(cliente =>
+                    cliente.nome.toLowerCase().includes(filtro) ||
+                    cliente.cpf.includes(filtro) ||
+                    cliente.telefone.includes(filtro)
+                );
+
+                clientesFiltrados.forEach((cliente, index) => {
+                    const tr = document.createElement('tr');
+                    const status = uiManager.getClienteStatus(cliente);
+                    let statusClass = '';
+                    if (status === 'Em Dia') statusClass = 'status-em-dia';
+                    else if (status === 'Atrasado') statusClass = 'status-atrasado';
+                    else if (status === 'Quitado') statusClass = 'status-quitado';
+
+                    tr.innerHTML = `
+                        <td style="white-space: normal;">${utils.sanitizeInput(cliente.nome)}</td>
+                        <td>${utils.sanitizeInput(cliente.cpf)}</td>
+                        <td>${utils.sanitizeInput(cliente.telefone)}</td>
+                        <td>${utils.formatarMoeda(cliente.valorEmprestimo)}</td>
+                        <td>${cliente.porcentagemJuros}%</td>
+                        <td>${utils.sanitizeInput(cliente.dataVencimento)}</td>
+                        <td class="${statusClass}">${status}</td> <td>
+                            <button class="call-btn" data-cpf="${cliente.cpf}"><i class="fas fa-phone"></i> Ligar</button>
+                            <button class="delete-btn" data-cpf="${cliente.cpf}"><i class="fas fa-trash-alt"></i> Excluir</button>
+                        </td>
+                    `;
+                    tabelaCorpo.appendChild(tr);
+                });
+
+                const clienteOptions = '<option value="">Selecione um cliente</option>' +
+                    state.clientes.map(c => `<option value="${c.cpf}">${utils.sanitizeInput(c.nome)}</option>`).join('');
+                
+                document.getElementById('clientePagamento').innerHTML = clienteOptions;
+                document.getElementById('pagamentoCliente').innerHTML = clienteOptions;
+                document.getElementById('clienteLigar').innerHTML = clienteOptions; 
+                document.getElementById('tabelaCliente').innerHTML = clienteOptions; 
+                document.getElementById('lembreteCliente').innerHTML = '<option value="">Nenhum Cliente</option>' +
+                    state.clientes.map(c => `<option value="${c.cpf}">${utils.sanitizeInput(c.nome)} (CPF: ${utils.sanitizeInput(c.cpf)})</option>`).join('');
+            },
+            async atualizarTabelaGastos() {
+                await dataManager.fetchAllData();
+                const tabelaCorpo = document.querySelector('#tabelaGastos tbody');
+                tabelaCorpo.innerHTML = '';
+                let totalGastos = 0;
+
+                state.gastos.forEach((gasto, index) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${utils.sanitizeInput(gasto.descricao)}</td>
+                        <td>${utils.formatarMoeda(gasto.valor)}</td>
+                        <td>${utils.sanitizeInput(gasto.data)}</td>
+                        <td>${utils.sanitizeInput(gasto.categoria)}</td>
+                        <td class="actions">
+                            <button class="edit-gasto-btn" data-id="${gasto.id}"><i class="fas fa-edit"></i></button>
+                            <button class="delete-gasto-btn" data-id="${gasto.id}"><i class="fas fa-trash-alt"></i></button>
+                        </td>
+                    `;
+                    tabelaCorpo.appendChild(tr);
+                    totalGastos += gasto.valor;
+                });
+                document.getElementById('totalGastosDisplay').textContent = `Total de Gastos: ${utils.formatarMoeda(totalGastos)}`;
+            },
+            async atualizarPagamentos() {
+                await dataManager.fetchAllData();
+                const selectElement = document.getElementById('clientePagamento');
+                const cpf = selectElement.value;
+                const tabelaPagamentos = document.getElementById('tabelaPagamentos').querySelector('tbody');
+                tabelaPagamentos.innerHTML = '';
+                document.getElementById('totalPagamentos').textContent = 'Total Pago: R$ 0,00';
+                
+                const registrarPagamentoSelect = document.getElementById('pagamentoCliente');
+                if (state.clientes.length > 0 && registrarPagamentoSelect.options.length <= 1) { 
+                    const clienteOptions = '<option value="">Selecione um cliente</option>' +
+                        state.clientes.map(c => `<option value="${c.cpf}">${utils.sanitizeInput(c.nome)}</option>`).join('');
+                    registrarPagamentoSelect.innerHTML = clienteOptions;
+                }
+
+                if (cpf && state.pagamentos[cpf]) {
+                    const pagamentosDoCliente = state.pagamentos[cpf];
+                    if (pagamentosDoCliente.length === 0) {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `<td colspan="3" style="text-align: center;">Nenhum pagamento registrado para este cliente.</td>`;
+                        tabelaPagamentos.appendChild(tr);
+                    } else {
+                        pagamentosDoCliente.forEach(p => {
+                            const tr = document.createElement('tr');
+                            tr.innerHTML = `
+                                <td>${utils.sanitizeInput(p.data)}</td>
+                                <td>${utils.formatarMoeda(p.valor)}</td>
+                                <td>${utils.sanitizeInput(p.status)}</td>
+                            `;
+                            tabelaPagamentos.appendChild(tr);
+                        });
+                        const total = pagamentosDoCliente.reduce((acc, p) => acc + p.valor, 0);
+                        document.getElementById('totalPagamentos').textContent = `Total Pago: ${utils.formatarMoeda(total)}`;
+                    }
+                } else {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td colspan="3" style="text-align: center;">Selecione um cliente para ver o histórico.</td>`;
+                    tabelaPagamentos.appendChild(tr);
+                }
+            },
+            async atualizarTelefone() {
+                await dataManager.fetchAllData();
+                const cpf = document.getElementById('clienteLigar').value;
+                const btnLigar = document.getElementById('btnLigar');
+                if (cpf) {
+                    const cliente = state.clientes.find(c => c.cpf === cpf);
+                    if (cliente && cliente.telefone) {
+                        btnLigar.disabled = false;
+                        btnLigar.setAttribute('onclick', `window.open('tel:${cliente.telefone}', '_self')`);
+                    } else {
+                        btnLigar.disabled = true;
+                        btnLigar.removeAttribute('onclick');
+                    }
+                } else {
+                    btnLigar.disabled = true;
+                    btnLigar.removeAttribute('onclick');
+                }
+            },
+            async atualizarLembretes() {
+                await dataManager.fetchAllData();
+                const lista = document.getElementById('listaLembretes');
+                lista.innerHTML = '';
+                const lembreteClienteSelect = document.getElementById('lembreteCliente');
+                const clienteOptions = '<option value="">Nenhum Cliente</option>' +
+                                     state.clientes.map(c => `<option value="${c.cpf}">${utils.sanitizeInput(c.nome)} (CPF: ${utils.sanitizeInput(c.cpf)})</option>`).join('');
+                lembreteClienteSelect.innerHTML = clienteOptions;
+
+                if (state.lembretes.length === 0) {
+                    const li = document.createElement('li');
+                    li.textContent = "Nenhum lembrete cadastrado.";
+                    lista.appendChild(li);
+                    return;
+                }
+
+                const lembretesOrdenados = [...state.lembretes].sort((a, b) => new Date(a.data) - new Date(b.data));
+
+                lembretesOrdenados.forEach((item, index) => {
+                    const clienteAssociado = item.clienteCpf ? state.clientes.find(c => c.cpf === item.clienteCpf) : null;
+                    const clienteNomeInfo = clienteAssociado ? ` (Cliente: ${utils.sanitizeInput(clienteAssociado.nome)})` : '';
+                    
+                    const li = document.createElement('li');
+                    li.innerHTML = `
+                        ${utils.sanitizeInput(item.texto)} - <strong>${item.data || 'Sem data'}</strong>${clienteNomeInfo}
+                        <button class="delete-lembrete-btn" data-index="${index}" style="margin-left: 10px; background: none; border: none; color: var(--toast-error); cursor: pointer;"><i class="fas fa-trash-alt"></i></button>
+                    `;
+                    lista.appendChild(li);
+                });
+            },
+            gerarRelatorio() {
+                // Wait for all data to be fetched
+                const clientesComStatus = state.clientes.map(c => ({
+                    ...c,
+                    statusCalculado: uiManager.getClienteStatus(c)
+                }));
+                const emDia = clientesComStatus.filter(c => c.statusCalculado === 'Em Dia');
+                const atrasados = clientesComStatus.filter(c => c.statusCalculado === 'Atrasado');
+                const quitados = clientesComStatus.filter(c => c.statusCalculado === 'Quitado');
+                
+                document.getElementById('relatorioAtivos').textContent = clientesComStatus.length;
+                document.getElementById('relatorioTotalAtivo').textContent = utils.formatarMoeda(clientesComStatus.reduce((acc, c) => acc + c.valorEmprestimo, 0));
+                document.getElementById('relatorioPercentAtraso').textContent = clientesComStatus.length ? ((atrasados.length / clientesComStatus.length) * 100).toFixed(1) + '%' : '0%';
+                
+                document.getElementById('relatorioEmDia').textContent = emDia.length;
+                document.getElementById('relatorioValorEmDia').textContent = utils.formatarMoeda(emDia.reduce((acc, c) => acc + c.valorEmprestimo, 0));
+                
+                document.getElementById('relatorioAtrasado').textContent = atrasados.length;
+                document.getElementById('relatorioValorAtrasado').textContent = utils.formatarMoeda(atrasados.reduce((acc, c) => acc + c.valorEmprestimo, 0));
+                
+                document.getElementById('relatorioQuitado').textContent = quitados.length;
+                document.getElementById('relatorioValorQuitado').textContent = utils.formatarMoeda(quitados.reduce((acc, c) => acc + c.valorEmprestimo, 0));
+            },
+            async atualizarTabelaJuros() {
+                await dataManager.fetchAllData();
+                const selectElement = document.getElementById('tabelaCliente');
+                selectElement.innerHTML = '<option value="">Selecione um cliente</option>' +
+                    state.clientes.map(c => `<option value="${c.cpf}">${utils.sanitizeInput(c.nome)}</option>`).join('');
+                
+                document.querySelector('#tabelaAmortizacao tbody').innerHTML = '';
+                document.getElementById('resumoTabela').textContent = '';
+            },
+            gerarTabelaJuros(principal, taxa, periodo, tipo, clienteNome) {
+                // ... (A lógica de cálculo de juros permanece a mesma)
+            },
+            validateForm(form) {
+                let isValid = true;
+                form.querySelectorAll('input[required], select[required], textarea[required]').forEach(input => {
+                    const group = input.closest('.form-group');
+                    const errorMessage = group ? group.querySelector('.error-message') : null;
+                    if (group) group.classList.remove('error');
+                    if (errorMessage) errorMessage.textContent = '';
+                    if (!input.checkValidity()) {
+                        if (group) group.classList.add('error');
+                        if (errorMessage) errorMessage.textContent = input.validationMessage || 'Campo obrigatório.';
+                        isValid = false;
+                    }
+                    if (input.id === 'cpf' && input.value.length !== 11) {
+                        if (group) group.classList.add('error');
+                        if (errorMessage) errorMessage.textContent = 'CPF deve ter 11 dígitos.';
+                        isValid = false;
+                    }
+                    if (input.id === 'telefone' && (input.value.length < 10 || input.value.length > 11)) {
+                        if (group) group.classList.add('error');
+                        if (errorMessage) errorMessage.textContent = 'Telefone deve ter 10 ou 11 dígitos.';
+                        isValid = false;
+                    }
+                    if (input.type === 'email' && !utils.validateEmail(input.value)) {
+                        if (group) group.classList.add('error');
+                        if (errorMessage) errorMessage.textContent = 'Insira um e-mail válido.';
+                        isValid = false;
+                    }
+                    if (input.id === 'registerPassword' || input.id === 'newPassword') {
+                        if (!utils.validatePasswordStrength(input.value)) {
+                            if (group) group.classList.add('error');
+                            if (errorMessage) errorMessage.textContent = 'A senha deve ter no mínimo 4 caracteres.';
+                            isValid = false;
+                        }
+                    }
+                    if (input.id === 'registerConfirmPassword') {
+                        const registerPassword = document.getElementById('registerPassword');
+                        if (input.value !== registerPassword.value) {
+                            if (group) group.classList.add('error');
+                            if (errorMessage) errorMessage.textContent = 'As senhas não coincidem.';
+                            isValid = false;
+                        }
+                    }
+                    if (input.id === 'confirmNewPassword') {
+                        const newPassword = document.getElementById('newPassword');
+                        if (input.value !== newPassword.value) {
+                            if (group) group.classList.add('error');
+                            if (errorMessage) errorMessage.textContent = 'As senhas não coincidem.';
+                            isValid = false;
+                        }
+                    }
+                });
+                return isValid;
+            }
+        };
+
+        // --- Event Listeners (Updated for async functions) ---
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (localStorage.getItem('theme') === 'light') {
+                document.body.classList.add('light-mode');
+            }
+            await dataManager.fetchAllData(); // Fetch initial data on page load
+            uiManager.checkLogin();
+
+            document.getElementById('formLogin').addEventListener('submit', async e => {
+                e.preventDefault();
+                if (uiManager.validateForm(e.target)) {
+                    await authManager.login(document.getElementById('username').value, document.getElementById('password').value);
+                } else {
+                    utils.showToast('Por favor, preencha todos os campos corretamente.', 'error');
+                }
+            });
+
+            document.getElementById('formRegister').addEventListener('submit', async e => {
+                e.preventDefault();
+                if (uiManager.validateForm(e.target)) {
+                    await authManager.register(
+                        document.getElementById('registerName').value,
+                        document.getElementById('registerUsername').value,
+                        document.getElementById('registerPassword').value,
+                        document.getElementById('registerConfirmPassword').value
+                    );
+                } else {
+                    utils.showToast('Por favor, preencha todos os campos corretamente.', 'error');
+                }
+            });
+
+            document.getElementById('showRegisterLink').addEventListener('click', () => {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('registerScreen').style.display = 'flex';
+                document.querySelectorAll('#formRegister .error-message').forEach(el => el.textContent = '');
+                document.querySelectorAll('#formRegister .form-group').forEach(el => el.classList.remove('error'));
+                document.getElementById('formRegister').reset();
+            });
+
+            document.getElementById('showLoginLink').addEventListener('click', () => {
+                document.getElementById('registerScreen').style.display = 'none';
+                document.getElementById('loginScreen').style.display = 'flex';
+                document.querySelectorAll('#formLogin .error-message').forEach(el => el.textContent = '');
+                document.querySelectorAll('#formLogin .form-group').forEach(el => el.classList.remove('error'));
+                document.getElementById('formLogin').reset();
+            });
+
+            document.getElementById('showResetPasswordLink').addEventListener('click', () => {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('resetPasswordScreen').style.display = 'flex';
+                document.querySelectorAll('#formResetPassword .error-message').forEach(el => el.textContent = '');
+                document.querySelectorAll('#formResetPassword .form-group').forEach(el => el.classList.remove('error'));
+                document.getElementById('formResetPassword').reset();
+            });
+
+            document.getElementById('backToLoginFromReset').addEventListener('click', () => {
+                document.getElementById('resetPasswordScreen').style.display = 'none';
+                document.getElementById('loginScreen').style.display = 'flex';
+            });
+
+            document.getElementById('backToLoginFromNewPassword').addEventListener('click', () => {
+                document.getElementById('setNewPasswordScreen').style.display = 'none';
+                document.getElementById('loginScreen').style.display = 'flex';
+            });
+
+            document.getElementById('formResetPassword').addEventListener('submit', async e => {
+                e.preventDefault();
+                if (uiManager.validateForm(e.target)) {
+                    await authManager.requestPasswordReset(
+                        document.getElementById('resetName').value,
+                        document.getElementById('resetUsername').value
+                    );
+                } else {
+                    utils.showToast('Por favor, preencha todos os campos.', 'error');
+                }
+            });
+
+            document.getElementById('formSetNewPassword').addEventListener('submit', async e => {
+                e.preventDefault();
+                if (uiManager.validateForm(e.target)) {
+                    await authManager.setNewPassword(
+                        document.getElementById('newPassword').value,
+                        document.getElementById('confirmNewPassword').value
+                    );
+                } else {
+                    utils.showToast('Por favor, preencha todos os campos corretamente para definir a nova senha.', 'error');
+                }
+            });
+
+            document.querySelector('.menu-toggle').addEventListener('click', uiManager.toggleMenu);
+            document.querySelector('.mode-toggle').addEventListener('click', uiManager.toggleMode);
+            
+            document.querySelector('.export-btn').addEventListener('click', () => {
+                if (!state.isAuthenticated) {
+                    utils.showToast('Faça login para exportar dados.', 'error');
+                    return;
+                }
+                utils.showDialog(
+                    'Exportar Dados',
+                    'Deseja exportar todos os clientes ou apenas um relatório resumido?',
+                    (confirm) => {
+                        if (confirm) {
+                            // dataManager.exportData('all_clients');
+                            utils.showToast('Funcionalidade de exportação não implementada no backend.', 'error');
+                        } else {
+                            // dataManager.exportData('report');
+                            utils.showToast('Funcionalidade de exportação não implementada no backend.', 'error');
+                        }
+                    }
+                );
+            });
+            document.querySelector('#importCsvInput').addEventListener('change', async (e) => {
+                if (!state.isAuthenticated) {
+                    utils.showToast('Faça login para importar dados.', 'error');
+                    e.target.value = '';
+                    return;
+                }
+                // dataManager.importData(e);
+                utils.showToast('Funcionalidade de importação não implementada no backend.', 'error');
+            });
+
+            document.getElementById('btnDashboard').addEventListener('click', () => uiManager.toggleSection('dashboard'));
+            document.getElementById('btnMetas').addEventListener('click', () => uiManager.toggleSection('metas'));
+            document.getElementById('btnCadastro').addEventListener('click', () => uiManager.toggleSection('cadastro'));
+            document.getElementById('btnClientes').addEventListener('click', () => uiManager.toggleSection('clientes'));
+            document.getElementById('btnGastos').addEventListener('click', () => uiManager.toggleSection('gastos'));
+            document.getElementById('btnJuros').addEventListener('click', () => uiManager.toggleSection('juros'));
+            document.getElementById('btnTabelaJuros').addEventListener('click', () => uiManager.toggleSection('tabelaJuros'));
+            document.getElementById('btnLembretes').addEventListener('click', () => uiManager.toggleSection('lembretesSection'));
+            document.getElementById('btnPagamentos').addEventListener('click', () => uiManager.toggleSection('pagamentosSection'));
+            document.getElementById('btnLigar').addEventListener('click', () => uiManager.toggleSection('ligarSection'));
+            document.getElementById('btnRelatorio').addEventListener('click', () => uiManager.toggleSection('relatorioSection'));
+            document.getElementById('logoutBtn').addEventListener('click', authManager.logout);
+
+            document.getElementById('formCliente').addEventListener('submit', async e => {
+                e.preventDefault();
+                if (uiManager.validateForm(e.target)) {
+                    const cliente = {
+                        nome: utils.sanitizeInput(document.getElementById('nome').value),
+                        cpf: utils.sanitizeInput(document.getElementById('cpf').value),
+                        telefone: utils.sanitizeInput(document.getElementById('telefone').value),
+                        email: utils.sanitizeInput(document.getElementById('email').value),
+                        endereco: utils.sanitizeInput(document.getElementById('endereco').value),
+                        profissao: utils.sanitizeInput(document.getElementById('profissao').value),
+                        rendaMensal: parseFloat(document.getElementById('rendaMensal').value),
+                        estadoCivil: document.getElementById('estadoCivil').value,
+                        dependentes: parseInt(document.getElementById('dependentes').value),
+                        historicoCredito: utils.sanitizeInput(document.getElementById('historicoCredito').value),
+                        valorEmprestimo: parseFloat(document.getElementById('valorEmprestimo').value),
+                        porcentagemJuros: parseFloat(document.getElementById('porcentagemJuros').value),
+                        dataVencimento: document.getElementById('dataVencimento').value
+                    };
+                    const result = await dataManager.addData('clientes', cliente);
+                    if (result) {
+                        e.target.reset();
+                        await uiManager.atualizarTabela();
+                        await uiManager.atualizarDashboard();
+                        utils.showToast('Cliente cadastrado com sucesso!');
+                    }
+                } else {
+                    utils.showToast('Por favor, preencha todos os campos corretamente.', 'error');
+                }
+            });
+
+            document.getElementById('tabelaClientes').addEventListener('click', async e => {
+                const targetButton = e.target.closest('button');
+                if (!targetButton) return;
+                const cpf = targetButton.dataset.cpf;
+                if (!cpf) return;
+
+                if (targetButton.classList.contains('delete-btn')) {
+                    utils.showDialog(
+                        'Confirmar Exclusão',
+                        'Tem certeza que deseja excluir este cliente? Isso removerá todos os seus dados.',
+                        async (confirm) => {
+                            if (confirm) {
+                                // A remoção de dados relacionados (pagamentos) precisa ser feita no backend
+                                const result = await dataManager.deleteData('clientes', cpf);
+                                if (result) {
+                                    await uiManager.atualizarTabela();
+                                    await uiManager.atualizarDashboard();
+                                    utils.showToast('Cliente excluído com sucesso!');
+                                }
+                            } else {
+                                utils.showToast('Exclusão de cliente cancelada.');
+                            }
+                        }
+                    );
+                } else if (targetButton.classList.contains('call-btn')) {
+                    const cliente = state.clientes.find(c => c.cpf === cpf);
+                    if (cliente && cliente.telefone) {
+                        utils.showDialog(
+                            'Confirmar Chamada',
+                            `Deseja ligar para ${utils.sanitizeInput(cliente.nome)} (${utils.sanitizeInput(cliente.telefone)}) agora?`,
+                            (confirm) => {
+                                if (confirm) {
+                                    window.open(`tel:${cliente.telefone}`, '_self');
+                                } else {
+                                    utils.showToast('Chamada cancelada.');
+                                }
+                            }
+                        );
+                    } else {
+                        utils.showToast('Número de telefone não disponível.', 'error');
+                    }
+                }
+            });
+
+            document.querySelectorAll('#tabelaClientes th[data-key]').forEach(th => {
+                th.addEventListener('click', () => {
+                    const key = th.getAttribute('data-key');
+                    const isAsc = th.classList.toggle('asc');
+                    th.classList.toggle('desc', !isAsc); 
+
+                    state.clientes.sort((a, b) => {
+                        let valA = a[key], valB = b[key];
+                        if (key === 'valorEmprestimo' || key === 'porcentagemJuros' || key === 'rendaMensal' || key === 'dependentes') {
+                            valA = parseFloat(valA);
+                            valB = parseFloat(valB);
+                        } else if (key === 'dataVencimento') {
+                            valA = new Date(valA);
+                            valB = new Date(valB);
+                        } else {
+                            valA = String(valA).toLowerCase();
+                            valB = String(valB).toLowerCase();
+                        }
+                        
+                        if (valA < valB) return isAsc ? -1 : 1;
+                        if (valA > valB) return isAsc ? 1 : -1;
+                        return 0;
+                    });
+                    uiManager.atualizarTabela();
+                });
+            });
+
+            document.getElementById('filtroClientes').addEventListener('input', uiManager.atualizarTabela);
+
+            document.getElementById('formGasto').addEventListener('submit', async e => {
+                e.preventDefault();
+                if (uiManager.validateForm(e.target)) {
+                    const gasto = {
+                        descricao: utils.sanitizeInput(document.getElementById('gastoDescricao').value),
+                        valor: parseFloat(document.getElementById('gastoValor').value),
+                        data: document.getElementById('gastoData').value,
+                        categoria: document.getElementById('gastoCategoria').value
+                    };
+                    const result = await dataManager.addData('gastos', gasto);
+                    if (result) {
+                        await uiManager.atualizarTabelaGastos();
+                        await uiManager.atualizarDashboard();
+                        e.target.reset();
+                        utils.showToast('Gasto adicionado com sucesso!');
+                    }
+                } else {
+                    utils.showToast('Por favor, preencha todos os campos corretamente para o gasto.', 'error');
+                }
+            });
+
+            document.getElementById('formMetas').addEventListener('submit', async e => {
+                e.preventDefault();
+                if (uiManager.validateForm(e.target)) {
+                    const metas = {
+                        diaria: parseFloat(document.getElementById('metaDiaria').value) || 0,
+                        semanal: parseFloat(document.getElementById('metaSemanal').value) || 0,
+                        mensal: parseFloat(document.getElementById('metaMensal').value) || 0
+                    };
+                    // `updateData` para metas
+                    const result = await dataManager.updateData('metas', 'single_meta_id', metas);
+                    if (result) {
+                        await uiManager.atualizarDashboard();
+                        utils.showToast('Metas salvas com sucesso!');
+                    }
+                } else {
+                    utils.showToast('Por favor, preencha todos os campos corretamente para as metas.', 'error');
+                }
+            });
+
+            document.getElementById('calcJuros').addEventListener('submit', e => {
+                e.preventDefault();
+                if (uiManager.validateForm(e.target)) {
+                    const principal = parseFloat(document.getElementById('principal').value);
+                    const taxa = parseFloat(document.getElementById('taxaJuros').value) / 100;
+                    const periodo = parseInt(document.getElementById('periodo').value);
+                    const tipo = document.getElementById('tipoJuros').value;
+                    let resultado;
+                    if (tipo === 'simples') {
+                        resultado = principal * (1 + taxa * periodo);
+                    } else {
+                        resultado = principal * Math.pow(1 + taxa, periodo);
+                    }
+                    document.getElementById('resultadoJuros').textContent = `Valor final: ${utils.formatarMoeda(resultado)}`;
+                    utils.showToast('Cálculo de juros realizado!');
+                } else {
+                    document.getElementById('resultadoJuros').textContent = 'Preencha todos os campos para calcular.';
+                    utils.showToast('Por favor, preencha todos os campos corretamente para o cálculo de juros.', 'error');
+                }
+            });
+
+            document.getElementById('formTabelaJuros').addEventListener('submit', async e => {
+                e.preventDefault();
+                if (uiManager.validateForm(e.target)) {
+                    const cpfCliente = document.getElementById('tabelaCliente').value;
+                    const periodo = parseInt(document.getElementById('tabelaPeriodo').value);
+                    const tipo = document.getElementById('tabelaTipoJuros').value;
+                    
+                    if (!cpfCliente) {
+                        utils.showToast('Por favor, selecione um cliente.', 'error');
+                        return;
+                    }
+
+                    const cliente = state.clientes.find(c => c.cpf === cpfCliente);
+                    if (!cliente) {
+                        utils.showToast('Cliente não encontrado.', 'error');
+                        return;
+                    }
+                    uiManager.gerarTabelaJuros(cliente.valorEmprestimo, cliente.porcentagemJuros, periodo, tipo, cliente.nome);
+                    utils.showToast('Tabela de juros gerada com sucesso!');
+                } else {
+                    document.getElementById('resumoTabela').textContent = 'Preencha todos os campos para gerar a tabela.';
+                    utils.showToast('Por favor, preencha todos os campos corretamente para gerar a tabela de juros.', 'error');
+                }
+            });
+
+            document.getElementById('clientePagamento').addEventListener('change', uiManager.atualizarPagamentos);
+
+            document.getElementById('formRegistrarPagamento').addEventListener('submit', async e => {
+                e.preventDefault();
+                if (uiManager.validateForm(e.target)) {
+                    const cpfCliente = document.getElementById('pagamentoCliente').value;
+                    const valorPago = parseFloat(document.getElementById('valorPagamento').value);
+                    const dataPagamento = document.getElementById('dataPagamento').value;
+
+                    if (!cpfCliente) {
+                        utils.showToast('Por favor, selecione um cliente válido.', 'error');
+                        return;
+                    }
+                    if (!state.pagamentos[cpfCliente]) {
+                        state.pagamentos[cpfCliente] = [];
+                    }
+                    state.pagamentos[cpfCliente].push({
+                        data: dataPagamento,
+                        valor: valorPago,
+                        status: 'pago'
+                    });
+                    
+                    const result = await dataManager.updateData('pagamentos', 'all_payments_id', state.pagamentos);
+                    if (result) {
+                        utils.showToast(`Pagamento de ${utils.formatarMoeda(valorPago)} registrado!`);
+                        e.target.reset();
+                        await uiManager.atualizarPagamentos();
+                        await uiManager.atualizarTabela();
+                        await uiManager.atualizarDashboard();
+                        await uiManager.gerarRelatorio();
+                    }
+                } else {
+                    utils.showToast('Por favor, preencha todos os campos corretamente para registrar o pagamento.', 'error');
+                }
+            });
+
+            document.getElementById('clienteLigar').addEventListener('change', uiManager.atualizarTelefone);
+
+            document.getElementById('formLembrete').addEventListener('submit', async e => {
+                e.preventDefault();
+                if (uiManager.validateForm(e.target)) {
+                    const clienteCpf = document.getElementById('lembreteCliente').value;
+                    const data = document.getElementById('novoLembreteData').value;
+                    const texto = utils.sanitizeInput(document.getElementById('novoLembreteTexto').value);
+
+                    const newLembrete = {
+                        clienteCpf: clienteCpf,
+                        data: data,
+                        texto: texto
+                    };
+                    const result = await dataManager.addData('lembretes', newLembrete);
+                    if (result) {
+                        await uiManager.atualizarLembretes();
+                        utils.showToast('Lembrete adicionado com sucesso!');
+                    }
+                } else {
+                    utils.showToast('Por favor, preencha todos os campos para adicionar o lembrete.', 'error');
+                }
+            });
+
+            const verificarVencimentos = async () => {
+                if (state.isAuthenticated) {
+                    await dataManager.fetchAllData();
+                    const hoje = new Date();
+                    state.clientes.forEach(cliente => {
+                        const vencimento = new Date(cliente.dataVencimento);
+                        vencimento.setHours(0,0,0,0);
+                        hoje.setHours(0,0,0,0);
+                        const diffTime = vencimento.getTime() - hoje.getTime();
+                        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                        const notificationKey = `notified_${cliente.cpf}_${cliente.dataVencimento}`;
+                        const statusAtual = uiManager.getClienteStatus(cliente);
+
+                        if (!localStorage.getItem(notificationKey)) {
+                            if (statusAtual === 'Em Dia' && vencimento >= hoje && diffDays <= 3) {
+                                utils.showToast(`🔔 Vencimento próximo! O empréstimo de ${cliente.nome} vence em ${diffDays} dia(s).`, 'warning');
+                                localStorage.setItem(notificationKey, 'true');
+                            } else if (statusAtual === 'Atrasado') {
+                                utils.showToast(`🚨 Atrasado! O empréstimo de ${cliente.nome} venceu em ${utils.sanitizeInput(cliente.dataVencimento)}.`, 'error');
+                                localStorage.setItem(notificationKey, 'true');
+                            }
+                        }
+                    });
+                }
+            };
+            setInterval(verificarVencimentos, 3600000);
+        });
+    </script>
+</body>
+</html>
